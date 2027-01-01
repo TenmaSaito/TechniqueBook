@@ -84,7 +84,7 @@ float4 CATEX_PS(VS_OUTPUT In) : COLOR0
 	TexCoord.x -= 0.01f * band2;
 
 	// RGB‚»‚ê‚¼‚ê‚ðƒTƒ“ƒvƒŠƒ“ƒO
-	float4 col;
+	float4 col = (float4)0;
 	col.r = tex2D(TexSampler, TexCoord + redCoord).r;
 	col.g = tex2D(TexSampler, TexCoord).g;
 	col.b = tex2D(TexSampler, TexCoord + blueCoord).b;

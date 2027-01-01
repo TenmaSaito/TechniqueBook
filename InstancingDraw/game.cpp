@@ -134,7 +134,7 @@ void UpdateGame(void)
 	for (int nCntEffect = 0; nCntEffect < MAX_FOR; nCntEffect++)
 	{
 		D3DXVECTOR3 pos = GetRandomVector3(628, 628, 628);
-		SetEffect(VECNULL, pos, 0.5f, 30.0f, 30.0f, 300);
+		SetEffect(VECNULL, pos, 0.1f, 30.0f, 30.0f, 100000 / MAX_FOR);
 	}
 }
 

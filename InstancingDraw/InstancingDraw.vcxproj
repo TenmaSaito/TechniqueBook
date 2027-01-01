@@ -177,6 +177,7 @@
     <ClInclude Include="main.h" />
     <ClInclude Include="mathUtil.h" />
     <ClInclude Include="mode.h" />
+    <ClInclude Include="MyLib.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="thread.h" />
     <ClInclude Include="title.h" />

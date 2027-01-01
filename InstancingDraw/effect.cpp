@@ -324,6 +324,11 @@ LPDIRECT3DVERTEXDECLARATION9 g_pMtxDeclBuffEffect = NULL;	// ƒfƒNƒŒ\ƒVƒ‡ƒ“ƒoƒbƒ
 LPDIRECT3DINDEXBUFFER9 g_pIdxBuffEffect;					// ƒCƒ“ƒfƒbƒNƒXƒoƒbƒtƒ@‚Ö‚Ìƒ|ƒCƒ“ƒ^
 LPD3DXEFFECT g_pEffect;										// ƒVƒF[ƒ_[‚Ö‚Ìƒ|ƒCƒ“ƒ^
 Effect g_aEffect[MAX_EFFECT];						// ƒGƒtƒFƒNƒg‚Ìî•ñ
+
+#include <list>
+#include <vector>
+std::list<Effect> g_aList;
+
 D3DXVECTOR3 g_posEffect;							// ƒ|ƒŠƒSƒ“‚ÌˆÊ’u
 int g_nIndexTextureEffect;							// ƒeƒNƒXƒ`ƒƒƒCƒ“ƒfƒbƒNƒX
 int g_nNumEffect;									// ƒGƒtƒFƒNƒg‚Ì”
@@ -543,6 +548,73 @@ void UpdateEffect(void)
 	g_pMtxBuffEffect->Lock(0, 0, (void**)&pInstance, 0);
 
 	int nIdx = 0;
+
+	std::vector<std::list<Effect>::const_iterator> delete_iter;
+	delete_iter.resize(g_aList.size() + 1);
+	bool bDelete = false;
+
+	for (auto it = g_aList.begin(); it != g_aList.end(); ++it)
+	{
+		(*it).nLife--;
+		if ((*it).nLife <= 0 || (*it).fRadius <= 0.0f)
+		{
+			delete_iter.push_back(it);
+			bDelete = true;
+			continue;
+		}
+
+		// ˆÊ’u‚ğ”½‰f
+		(*it).pos.x += (*it).move.x;
+		(*it).pos.y += (*it).move.y;
+		(*it).pos.z += (*it).move.z;
+		(*it).fRadius -= 0.0001f;
+
+		D3DXMATRIX mtxScale;
+
+		/*** ƒ[ƒ‹ƒhƒ}ƒgƒŠƒbƒNƒX‚Ì‰Šú‰» ***/
+		D3DXMatrixIdentity(&(*it).mtxWorld);
+
+		D3DXMatrixScaling(&mtxScale,
+			(*it).fRadius,
+			(*it).fRadius,
+			(*it).fRadius);
+
+		D3DXMatrixMultiply(&(*it).mtxWorld, &(*it).mtxWorld, &mtxScale);
+
+		/*** ƒJƒƒ‰‚Ìƒrƒ…[ƒ}ƒgƒŠƒbƒNƒX‚ğæ“¾ ***/
+		pDevice->GetTransform(D3DTS_VIEW, &mtxView);
+
+		/*** ƒ}ƒgƒŠƒbƒNƒX‚Ì‹ts—ñ‚ğ‹‚ß‚é (¦ ˆÊ’u‚ğ”½‰f‚·‚é‘O‚É•K‚¸s‚¤‚±‚ÆI) ***/
+		D3DXMatrixInverse(&mtxRot, NULL, &mtxView);
+		/** ‹ts—ñ‚É‚æ‚Á‚Ä“ü‚Á‚Ä‚µ‚Ü‚Á‚½ˆÊ’uî•ñ‚ğ‰Šú‰» **/
+		mtxRot._41 = 0.0f;
+		mtxRot._42 = 0.0f;
+		mtxRot._43 = 0.0f;
+
+		D3DXMatrixMultiply(&(*it).mtxWorld, &(*it).mtxWorld, &mtxRot);
+
+		/*** ˆÊ’u‚ğ”½‰f (¦ Œü‚«‚ğ”½‰f‚µ‚½‚Ì‚¿‚És‚¤‚±‚ÆI) ***/
+		D3DXMatrixTranslation(&mtxTrans,
+			(*it).pos.x,
+			(*it).pos.y,
+			(*it).pos.z);
+
+		D3DXMatrixMultiply(&(*it).mtxWorld, &(*it).mtxWorld, &mtxTrans);
+
+		pInstance[nIdx].mtxWorld = (*it).mtxWorld;
+		pInstance[nIdx].col = (*it).col;
+		nIdx++;
+	}
+
+	if (bDelete == true)
+	{
+		for (auto& delete_obj : delete_iter)
+		{
+			g_aList.erase(delete_obj);
+		}
+	}
+
+#if 0
 	for (int nCntEffect = 0; nCntEffect < g_nNumEffect; nCntEffect++)
 	{
 		g_aEffect[nCntEffect].nLife--;
@@ -595,6 +667,7 @@ void UpdateEffect(void)
 		pInstance[nIdx].col = g_aEffect[nCntEffect].col;
 		nIdx++;
 	}
+#endif
 
 	// ƒ}ƒgƒŠƒbƒNƒXƒoƒbƒtƒ@‚ÌƒAƒ“ƒƒbƒN
 	g_pMtxBuffEffect->Unlock();
@@ -753,6 +826,26 @@ void DrawEffectInstance(void)
 //================================================================================================================
 void SetEffect(D3DXVECTOR3 pos, D3DXVECTOR3 rot, float fSpd, float fWidth, float fHeight, int nLife)
 {
+	Effect effect;
+
+	effect.pos = pos;
+	effect.fWidth = fWidth;
+	effect.fHeight = fHeight;
+	effect.move.x = rot.x * fSpd;
+	effect.move.y = rot.y * fSpd;
+	effect.move.z = rot.z * fSpd;
+	effect.col = D3DXCOLOR_NULL;
+	effect.nLife = nLife;
+	effect.fRadius = 1.0f;
+	effect.col = MyMathUtil::GetRandomColor(false);
+	effect.bUse = true;
+
+	g_aList.push_back(effect);
+
+	g_nNumEffect = g_aList.size();
+
+	return;
+
 	Effect *pEffect = &g_aEffect[g_nNumEffect];
 
 	D3DXVec3Normalize(&rot, &rot);

@@ -157,7 +157,7 @@ void Draw2DPolygon(void)
 			pDevice->SetStreamSource(0, p2DPoly->pVtxBuff, 0, sizeof(VERTEX_2D));
 
 			/*** 頂点フォーマットの設定 ***/
-			pDevice->SetFVF(FVF_VERTEX_2D);
+			//pDevice->SetFVF(FVF_VERTEX_2D);
 
 			/*** テクスチャの設定 ***/
 			g_pShader->SetTexture("Texture", GetTexture(p2DPoly->nIdTexture));

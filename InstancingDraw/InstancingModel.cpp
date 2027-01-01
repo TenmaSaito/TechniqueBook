@@ -14,6 +14,9 @@
 #include "mathUtil.h"
 #include "modeldata.h"
 
+#include "MyLib.h"
+
+
 //*************************************************************************************************
 //*** マクロ定義 ***
 //*************************************************************************************************
@@ -143,6 +146,18 @@ void InitInstancingModel(void)
 	pModelData->pMesh->GetIndexBuffer(&pIC_MODEL->pIdxBuff);
 
 	DWORD dwNumAttr;
+	int n;
+
+	MODELDATA p;
+	char a;
+	
+	auto Release = [](auto* p) {p->~auto(); };
+
+	MyLib::CVector<LPDIRECT3DVERTEXBUFFER9> apVtx;
+	LPDIRECT3DVERTEXBUFFER9 apVtxBuff[4];
+	apVtx.AddArray(apVtxBuff);
+
+	(*apVtx.GetElem(1))->Unlock();
 
 	// 属性テーブルを取得
 	pModelData->pMesh->GetAttributeTable(NULL, &dwNumAttr);

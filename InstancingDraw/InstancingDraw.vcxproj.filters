@@ -173,6 +173,9 @@
     <ClInclude Include="InstancingModel.h">
       <Filter>ヘッダー ファイル\object</Filter>
     </ClInclude>
+    <ClInclude Include="MyLib.h">
+      <Filter>ヘッダー ファイル\main\System</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="effectShader.fx">
